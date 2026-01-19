@@ -40,6 +40,7 @@ class Section:
         self.description = re.sub(r'\s+', ' ', description).strip()
         self.notes = []
         self.chapters = []
+        self.subheading_notes = []
 
     def add_note(self, note):
         self.notes.append(note)
@@ -47,11 +48,15 @@ class Section:
     def add_chapter(self, chapter):
         self.chapters.append(chapter)
 
+    def add_subheading_note(self, note):
+        self.subheading_notes.append(note)
+
     def to_dict(self):
         return {
             "section_id": self.id,
             "description": self.description,
             "notes": [note.to_dict() for note in self.notes],
+            "subheading_notes": [note.to_dict() for note in self.subheading_notes],
             "chapters": [chap.to_dict() for chap in self.chapters]
         }
 
@@ -211,6 +216,19 @@ class Parser:
             if notes_text:
                 self.extract_and_add_notes(notes_text, new_section.add_note)
 
+            # Identify Subpartida notes
+            sub_match = re.search(r'(?:^|[\.\s]\s+)(Nota de subpartida\.?|Notas de subpartida\.?|NOTA DE SUBPARTIDA\.?)(?=\s+\d)', rest, re.IGNORECASE)
+            
+            main_block = rest
+            sub_text = ""
+            
+            if sub_match:
+                main_block = rest[:sub_match.start()]
+                sub_text = rest[sub_match.end():]
+
+            if sub_text:
+                self.extract_and_add_notes(sub_text, new_section.add_subheading_note)
+
     def parse_chapter(self, text):
         # CAPITULO [NUM] [DESC] [Notes...] [Subpartida Notes...]
         # Allow CAPITULO, CAPÍTULO, CAP?TULO
@@ -340,8 +358,8 @@ class Parser:
              add_callback(n)
 
 if __name__ == "__main__":
-    input_file = '/home/vasconcelosfer/AntigravityProjects/llm-comex/nomeclador/arancel/capitulo.txt'
-    output_file = '/home/vasconcelosfer/AntigravityProjects/llm-comex/arancel_parsed.json'
+    input_file = './data/capitulo.txt'
+    output_file = './output/arancel_parsed.json'
     
     parser = Parser(input_file)
     sections = parser.parse()

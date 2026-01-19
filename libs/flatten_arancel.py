@@ -45,6 +45,23 @@ def flatten_data(input_file, output_file):
                 }
             }
             flat_list.append(item)
+        for note in section.get('subheading_notes', []):
+                note_num = note.get('number', '')
+                safe_note_num = note_num.replace('.', '') if note_num else "0"
+                
+                item = {
+                    "id": f"sec_{sec_num}_subnota_{safe_note_num}",
+                    "text": note.get('content', ''),
+                    "metadata": {
+                        "tipo": "Nota de Subpartida",
+                        "seccion_id": sec_roman,
+                        "seccion_desc": sec_desc,
+                        "capitulo_id": "N/A",
+                        "capitulo_desc": None,
+                        "nota_numero": note_num
+                    }
+                }
+                flat_list.append(item)
 
         # Chapters
         for chapter in section.get('chapters', []):
@@ -95,6 +112,6 @@ def flatten_data(input_file, output_file):
     print(f"Flattened data saved to {output_file}. Total items: {len(flat_list)}")
 
 if __name__ == "__main__":
-    input_path = '/home/vasconcelosfer/AntigravityProjects/llm-comex/arancel_parsed.json'
-    output_path = '/home/vasconcelosfer/AntigravityProjects/llm-comex/arancel_flattened.json'
+    input_path = './output/arancel_parsed.json'
+    output_path = './output/arancel_flattened.json'
     flatten_data(input_path, output_path)

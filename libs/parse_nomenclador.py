@@ -58,8 +58,8 @@ class NomencladorParser:
         self.records.append(record)
 
 if __name__ == "__main__":
-    input_file = '/home/vasconcelosfer/AntigravityProjects/llm-comex/nomeclador/arancel/nomenclador.txt'
-    output_file = '/home/vasconcelosfer/AntigravityProjects/llm-comex/nomenclador_parsed.json'
+    input_file = './data/nomenclador.txt'
+    output_file = './output/nomenclador_parsed.json'
 
     # Check encoding, usually these legacy files are ISO-8859-1 or CP1252
     try:

@@ -359,9 +359,9 @@ def process_nomenclador(input_file, chapter_map, output_file):
     print(f"Generated flattened NCM with {len(records)} items.")
 
 if __name__ == "__main__":
-    flattened_arancel_path = '/home/vasconcelosfer/AntigravityProjects/llm-comex/arancel_flattened.json'
-    nomenclador_path = '/home/vasconcelosfer/AntigravityProjects/llm-comex/nomeclador/arancel/nomenclador.txt'
-    output_path = '/home/vasconcelosfer/AntigravityProjects/llm-comex/nomenclador_flat_rag.json'
+    flattened_arancel_path = './output/arancel_flattened.json'
+    nomenclador_path = './data/nomenclador.txt'
+    output_path = './output/nomenclador_flattened.json'
     
     chapter_map = load_chapter_data(flattened_arancel_path)
     process_nomenclador(nomenclador_path, chapter_map, output_path)
