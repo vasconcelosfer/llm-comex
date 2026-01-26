@@ -148,41 +148,6 @@ def process_nomenclador(input_file, chapter_map, output_file):
     # We store the FULL context object at each level to reconstruct parents
     context_stack = {} # key: level_index, value: {code, desc, id, ...}
     
-    # HS Section Mapping (Standard)
-    hs_sections = {
-        "I": range(1, 6),
-        "II": range(6, 15),
-        "III": range(15, 16),
-        "IV": range(16, 25),
-        "V": range(25, 28),
-        "VI": range(28, 39),
-        "VII": range(39, 41),
-        "VIII": range(41, 44),
-        "IX": range(44, 47),
-        "X": range(47, 50),
-        "XI": range(50, 64),
-        "XII": range(64, 68),
-        "XIII": range(68, 71),
-        "XIV": range(71, 72), # 71
-        "XV": range(72, 84),
-        "XVI": range(84, 86),
-        "XVII": range(86, 90),
-        "XVIII": range(90, 93),
-        "XIX": range(93, 94), # 93
-        "XX": range(94, 97),
-        "XXI": range(97, 99) # 97-98? Nomenclator usually goes up to 97 or 99 depending on version.
-    }
-    
-    def get_section_from_chapter(chap_str):
-        try:
-            c = int(chap_str)
-            for sec, r in hs_sections.items():
-                if c in r:
-                    return sec
-        except:
-            pass
-        return None
-
     with open(input_file, 'r', encoding='ISO-8859-1') as f:
         for line in f:
             if not line.strip():
@@ -192,6 +157,9 @@ def process_nomenclador(input_file, chapter_map, output_file):
                 continue
             
             code_raw = parts[1].strip()
+            if code_raw.startswith('00'):
+                continue
+            
             desc_raw = parts[10].strip()
             desc_clean = clean_text_field(desc_raw)
             # desc_clean = desc_clean.replace('?', 'ñ') # Handled in clean_text_field
@@ -262,14 +230,11 @@ def process_nomenclador(input_file, chapter_map, output_file):
             # Construct Parents
             chap_id = code_raw.replace('.','')[:2] 
             
-            # Robust Section Mapping
-            seccion_romana = get_section_from_chapter(chap_id)
-            
             # Fallback to chapter map if needed for Descriptions (optional, since we removed Section Desc from text)
             # But we might want Section Description in metadata?
             chap_ctx = chapter_map.get(chap_id, {})
             # If our robust map found a section, use it for metadata
-            final_seccion_id = seccion_romana if seccion_romana else chap_ctx.get('seccion_id')
+            final_seccion_id = chap_ctx.get('seccion_id')
 
             
             # Build text path
