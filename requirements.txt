@@ -1,0 +1,5 @@
+pdfplumber
+langchain
+langchain-community
+langchain-chroma
+langchain-google-genai
